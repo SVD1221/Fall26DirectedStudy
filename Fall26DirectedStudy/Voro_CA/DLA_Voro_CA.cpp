@@ -46,13 +46,13 @@ int main()
     // Create a Voronoi container in a 10x10 domain
     std::vector<int> domain_size = {10, 10};
     bool periodic = true;
-    int num_seeds = 2000;
+    int num_seeds = 1000;
     int random_seed = 1794769999;
 
     // define cycle lengths
     int ca_cycle = 1;
     int lloyd_cycle = 2;
-    int iterations = 50;
+    int iterations = 40;
 
     voro::container_2d con = create_Voro_Container(domain_size, num_seeds, periodic);
     vector<int> states(num_seeds, 0);
@@ -75,21 +75,33 @@ int main()
     //     {-1, 1}
     // }, rule_min, rule_max);
 
-    // 2 fixed - 3 mobile
-    int rule_min = -2;
+    // // 2 fixed - 3 mobile
+    // int rule_min = -2;
+    // int rule_max = 3;
+    // DLARule rule({
+    //     // state = 1 (i.e. the first type of mobile state)
+    //     {2, -1, 1, 1, 1},
+    //     // state = 2 (i.e. the second type of mobile state)
+    //     {-2, 1, 2, 2, 2},
+    //     // state = 3 (i.e. the third type of mobile state)
+    //     {2, 1, 3, 3, 3}
+    // }, rule_min, rule_max);
+
+    // 3 fixed - 3 mobile
+    int rule_min = -3;
     int rule_max = 3;
     DLARule rule({
         // state = 1 (i.e. the first type of mobile state)
-        {2, -1, 1, 1, 1},
+        {-3, -2, -1, 1, 1, 1},
         // state = 2 (i.e. the second type of mobile state)
-        {-2, 1, 2, 2, 2},
+        {-1, -3, -2, 2, 2, 2},
         // state = 3 (i.e. the third type of mobile state)
-        {2, 1, 3, 3, 3}
+        {-2, -1, -3, 3, 3, 3}
     }, rule_min, rule_max);
 
-    vector<int> initial_state = assignRandomValues(6, 750, num_seeds, random_seed, rule_min, rule_max, true, rule_max);
+    vector<int> initial_state = assignRandomValues(1, 999, num_seeds, random_seed, rule_min, rule_max, false, rule_max);
 
-    // // Static Voro CA with Lloyd iterations
+    // Static Voro CA with Lloyd iterations
     voro::container_2d final_con = run_Lloyd(con, num_seeds, 30);
     DLASystem dla = DLASystem(rule, final_con, num_seeds);
     print_DLA_Evolution(initial_state, dla, iterations, "output/DLA/dla_evolution.txt");

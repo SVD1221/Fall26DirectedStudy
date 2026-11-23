@@ -241,16 +241,19 @@ vector<int> DLASystem::applyCA(vector<int> &state)
 
                 if (!empty_neighbors.empty()) {
                     new_id = empty_neighbors[rand() % empty_neighbors.size()];
-                }
+                    if (max == 0) {
+                        next_state[new_id] = O;
+                    }
+                    else {
+                        next_state[new_id] = rule.stateRules[O - 1][max - rule.min - 1]; // adjust indices to match their location in stateRules
+                    }
 
-                if (max == 0) {
-                    next_state[new_id] = O;
+                    occupied[new_id] = true;
                 }
                 else {
-                    next_state[new_id] = rule.stateRules[O - 1][max - rule.min - 1]; // adjust indices to match their location in stateRules
+                    next_state[c_id] = O;
+                    occupied[c_id] = true;
                 }
-
-                occupied[new_id] = true;
             }
 
         }
