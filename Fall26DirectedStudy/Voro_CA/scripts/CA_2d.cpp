@@ -11,10 +11,9 @@
 
 using namespace std;
 
-vector<int> createRandomVec(int min, int max, int size, int seed)
+vector<int> createRandomVec(int min, int max, int size)
 {  
     vector<int> rand_vec(size);
-    srand(seed);
 
     for (int i = 0; i < size; i++)
     {

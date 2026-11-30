@@ -12,7 +12,7 @@ using namespace std;
 
 // Declare functions, classes, or variables
 
-vector<int> createRandomVec(int min, int max, int size, int seed);
+vector<int> createRandomVec(int min, int max, int size);
 
 void writeTo(ofstream *file, vector<int> *vec);
 

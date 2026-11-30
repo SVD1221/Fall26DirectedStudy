@@ -4,8 +4,72 @@
 #include "/usr/local/include/voro++/voro++.hh"
 
 #include <iostream>
+#include <cmath>
 
 // g++ Voro_CA.cpp scripts/*.cpp -o Voro_CA -lvoro++ -fopenmp -w
+
+void set_seed(bool rand, int seed)
+{
+    if (rand) {
+        int random_seed = time(0);
+        srand(random_seed);
+        std::cout<< "random seed: " << random_seed << endl;
+    }
+    else {
+        srand(seed);
+    }
+}
+
+void print_stats(voro::container_2d con, int num_seeds, bool include_boundary)
+{
+    vector<int> num_neighs(num_seeds, 0);
+    voro::voronoicell_neighbor_2d c(con);
+    for(auto cli = con.begin(); cli < con.end(); cli++)
+    {
+        if (con.compute_cell(c, cli)) {
+            vector<int> neighbor_ids;
+            c.neighbors(neighbor_ids);
+            int c_id = con.pid(cli);
+
+            if (include_boundary){
+                num_neighs[c_id] = neighbor_ids.size();
+            }
+            else {
+                for (int id : neighbor_ids) {
+                    if (id >= 0){
+                        num_neighs[c_id] += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    vector<int> neighs_counts = {0, 0, 0};
+    
+    double sum, mean, standardDeviation = 0.0;
+
+    int size = num_neighs.size();
+    for (int i = 0; i < size; ++i) {
+        if (num_neighs[i] < 6) {
+            neighs_counts[0] += 1;
+        }
+        else if (num_neighs[i] > 6) {
+            neighs_counts[2] += 1;
+        }
+        else {
+            neighs_counts[1] += 1;
+        }
+        sum += num_neighs[i];
+    }
+    mean = sum / size;
+    for (int i = 0; i < size; ++i) {
+        standardDeviation += pow(num_neighs[i] - mean, 2);
+    }
+    standardDeviation = sqrt(standardDeviation / size);
+
+    std::cout << "neighbor counts: " << neighs_counts[0] << " (<6), " << neighs_counts[1] << "(6), " << neighs_counts[2] << "(>6)" << std::endl;
+    std::cout << "mean: " << mean << " - std: " << standardDeviation << std::endl;
+}
 
 int main()
 {
@@ -14,24 +78,41 @@ int main()
 
     // Create a Voronoi container in a 10x10 domain
     std::vector<int> domain_size = {10, 10};
+
+    // Insert rules/parameters here
+    // [
     bool periodic = true;
     bool boundary_is_neighbor = false;
     int boundary_state = 0;
-    int num_seeds = 250;
-    int random_seed = 1794769999;
-    // int random_seed = time(0);
-    // std::cout<< "random seed: " << random_seed << endl;
-
-    // define cycle lengths
     int ca_cycle = 1;
     int lloyd_cycle = 2;
+
+    Rule rule({
+            // N=0 (n<=5)
+            {{0, 0, 0, 1, 0, 0},
+            {0, 0, 0, 1, 1, 0}
+            },
+            // N=1 (n=6)
+            {{1, 1, 1, 1, 1, 1, 1},
+            {0, 0, 0, 0, 0, 0, 0}
+            },
+            // N=2 (n>=7)
+            {{0, 0, 0, 1, 0, 0, 0, 0},
+            {0, 0, 1, 1, 1, 0, 0, 0}
+            }
+        });
+    // ]
+
+    // Other parameters
+    int num_seeds = 250;
     int iterations = 50;
 
+    // Apply random seed
+    set_seed(true, 1794769999);
+
+    // Build Voronoi container and fill
     voro::container_2d con = create_Voro_Container(domain_size, num_seeds, periodic);
     vector<int> states(num_seeds, 0);
-
-    // Add random points
-    srand(random_seed);
 
     for(int i=0; i<num_seeds; i++) {
         double x = 10.0*rand()/RAND_MAX;
@@ -40,22 +121,7 @@ int main()
         states[i] = rand() % 2;
     }
 
-    Rule rule({
-        // N=0 (n<=5)
-        {{0, 0, 0, 1, 0, 0},
-         {0, 0, 0, 1, 1, 0}
-        },
-        // N=1 (n=6)
-        {{0, 0, 1, 0, 0, 0, 0},
-         {0, 0, 0, 1, 1, 1, 0}
-        },
-        // N=2 (n>=7)
-        {{0, 0, 0, 1, 0, 0, 0, 0},
-         {0, 0, 1, 1, 1, 0, 0, 0}
-        }
-    });
-
-    vector<int> initial_state = createRandomVec(0, 1, num_seeds, random_seed);
+    vector<int> initial_state = createRandomVec(0, 1, num_seeds);
 
     // Dynamic Voro CA under Lloyd's Algo
     // CASystem ca(rule, con, num_seeds, boundary_is_neighbor, boundary_state);
@@ -75,6 +141,8 @@ int main()
     // Run Lloyd's algorithm and output the animation
     // int lloyd_iterations = 30;
     // print_Lloyd_Evolution(con, num_seeds, lloyd_iterations);
+
+    print_stats(final_con, num_seeds, boundary_is_neighbor);
 
     return 0;
 }
