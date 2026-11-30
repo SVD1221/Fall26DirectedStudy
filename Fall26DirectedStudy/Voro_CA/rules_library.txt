@@ -42,3 +42,91 @@ Split Life
             {0, 0, 1, 1, 1, 0, 0, 0}
             }
         });
+
+Hex
+    bool periodic = true;
+    bool boundary_is_neighbor = false;
+    int boundary_state = 0;
+    int ca_cycle = 1;
+    int lloyd_cycle = 2;
+
+    Rule rule({
+            // N=0 (n<=5)
+            {{0, 0, 1, 0, 0, 0},
+            {0, 0, 0, 1, 1, 1}
+            },
+            // N=1 (n=6)
+            {{0, 0, 1, 0, 0, 0, 0},
+            {0, 0, 0, 1, 1, 1, 0}
+            },
+            // N=2 (n>=7)
+            {{0, 0, 1, 0, 0, 0, 0, 0},
+            {0, 0, 0, 1, 1, 1, 0, 0}
+            },
+        });
+
+Undercrowding
+    bool periodic = true;
+    bool boundary_is_neighbor = false;
+    int boundary_state = 0;
+    int ca_cycle = 1;
+    int lloyd_cycle = 2;
+
+    Rule rule({
+            // N=0 (n<=5)
+            {{0, 0, 1, 0, 0, 0},
+            {0, 0, 0, 1, 1, 1}
+            },
+            // N=1 (n=6)
+            {{0, 0, 1, 0, 0, 0, 0},
+            {0, 0, 0, 0, 1, 1, 1}
+            },
+            // N=2 (n>=7)
+            {{0, 0, 1, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 1, 1, 1, 1}
+            },
+        });
+
+57-Source-Sink
+    bool periodic = true;
+    bool boundary_is_neighbor = false;
+    int boundary_state = 0;
+    int ca_cycle = 1;
+    int lloyd_cycle = 2;
+
+    Rule rule({
+            // N=0 (n<=5)
+            {{0, 0, 0, 1, 1, 1},
+            {0, 0, 0, 1, 1, 1}
+            },
+            // N=1 (n=6)
+            {{0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0}
+            },
+            // N=2 (n>=7)
+            {{0, 0, 0, 0, 1, 1, 1, 1},
+            {0, 0, 0, 0, 1, 1, 1, 1}
+            },
+        });
+
+6-Source-Sink
+    bool periodic = true;
+    bool boundary_is_neighbor = false;
+    int boundary_state = 0;
+    int ca_cycle = 1;
+    int lloyd_cycle = 2;
+
+    Rule rule({
+            // N=0 (n<=5)
+            {{0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0}
+            },
+            // N=1 (n=6)
+            {{0, 0, 0, 1, 1, 1, 1},
+            {0, 0, 0, 1, 1, 1, 1}
+            },
+            // N=2 (n>=7)
+            {{0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0}
+            },
+        });
