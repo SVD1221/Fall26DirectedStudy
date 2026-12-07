@@ -23,11 +23,20 @@ vector<int> createRandomVec(int min, int max, int size)
     return rand_vec;
 }
 
-void writeTo(ofstream *file, vector<int> *vec)
+void writeTo(ofstream *file, const vector<int> *vec)
 {
-    for (int i = 0; i < (*vec).size(); i++){
-        *file << (*vec)[i] << " ";
+    for (const auto& element : *vec) {
+        *file << element << " ";
     }
+    *file << std::endl;
+}
+
+void writeTo(ofstream *file, const vector<float> *vec)
+{
+    for (const auto& element : *vec) {
+        *file << element << " ";
+    }
+    *file << std::endl;
 }
 
 Rule::Rule(vector<vector<vector<float>>> stateRules) : stateRules(stateRules) {}
@@ -107,7 +116,6 @@ void print_CA_Evolution(vector<int> initial_state, CASystem ca, int iterations, 
 
     for (int i = 0; i < iterations; i++) {
         writeTo(&file, &curr_state);
-        file << endl;
         curr_state = ca.applyCA(curr_state);
     }
     writeTo(&file, &curr_state);

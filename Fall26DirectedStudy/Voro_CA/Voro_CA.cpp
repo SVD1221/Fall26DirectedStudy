@@ -8,78 +8,61 @@
 
 // g++ Voro_CA.cpp scripts/*.cpp -o Voro_CA -lvoro++ -fopenmp -w
 
-void printCounts(vector<int> vec)
+int set_seed(int seed)
 {
-    std::cout << "neighbor counts: " << std::endl;
-    for (int i = 2; i < vec.size(); i++) {
-        cout << "\t\t" << vec[i] << "\t(" << i << ")" << endl;
-    }
-}
-
-void printAvg(vector<int> vec)
-{   
-    double sum, mean, standardDeviation = 0.0;
-
-    int size = vec.size();
-    for (int i = 0; i < size; i++) {
-        sum += vec[i];
-    }
-    mean = sum / size;
-    for (int i = 0; i < size; ++i) {
-        standardDeviation += pow(vec[i] - mean, 2);
-    }
-    standardDeviation = sqrt(standardDeviation / size);
-    std::cout << "mean: " << mean << std::endl << "std: " << standardDeviation << std::endl;
-}
-
-void set_seed(bool seeded, int seed)
-{
-    if (not seeded) {
-        int random_seed = time(0);
+    if (seed == -1) {
+        int random_seed = rand();
         srand(random_seed);
-        std::cout<< "random seed: " << random_seed << endl;
+        return random_seed;
     }
     else {
         srand(seed);
+        return seed;
     }
 }
 
-void printStats(voro::container_2d &con, int num_seeds, bool include_boundary)
+Rule selectRule(int ruleset)
 {
-    vector<int> num_neighs(num_seeds, 0);
-    voro::voronoicell_neighbor_2d c(con);
-    for(auto cli = con.begin(); cli < con.end(); cli++)
-    {
-        if (con.compute_cell(c, cli)) {
-            vector<int> neighbor_ids;
-            c.neighbors(neighbor_ids);
-            int c_id = con.pid(cli);
+    vector<vector<vector<vector<float>>>> RULES = {
+        // standard life
+        {{{0, 0, 0, 1, 0, 0},
+          {0, 0, 0, 1, 1, 0}},
+         {{0, 0, 1, 0, 0, 0, 0},
+          {0, 0, 0, 1, 1, 1, 0}},
+         {{0, 0, 0, 1, 0, 0, 0, 0},
+          {0, 0, 1, 1, 1, 0, 0, 0}}},
+        // split life
+        {{{0, 0, 0, 1, 0, 0},
+          {0, 0, 0, 1, 1, 0}},
+         {{1, 1, 1, 1, 1, 1, 1},
+          {0, 0, 0, 0, 0, 0, 0}},
+         {{0, 0, 0, 1, 0, 0, 0, 0},
+          {0, 0, 1, 1, 1, 0, 0, 0}}}
+    };
+    Rule rule(RULES[ruleset]);
+    return rule;
+}
 
-            if (include_boundary){
-                num_neighs[c_id] = neighbor_ids.size();
-            }
-            else {
-                for (int id : neighbor_ids) {
-                    if (id >= 0){
-                        num_neighs[c_id] += 1;
-                    }
-                }
-            }
+vector<int> createInitialStates(int num_seeds, float density)
+{
+    vector<int> states(num_seeds, 0);
+
+    for(int i=0; i < num_seeds; i++) {
+        if (rand() % 1000 < density*1000) {
+            states[i] = 1;
         }
     }
 
-    vector<int> neigh_counts(11, 0);
-    for (int i = 0; i < num_seeds; i++) {
-        if (num_neighs[i] > 10){
-            std::cout << "overflow count: " << num_neighs[i] << std::endl;
-        }
-        else {
-            neigh_counts[num_neighs[i]] += 1;
-        }
-    }
+    return states;
+}
 
-    printCounts(neigh_counts);
-    // printAvg(num_neighs);
+void initializeContainer(int num_seeds, voro::container_2d &con)
+{
+     for(int i=0; i < num_seeds; i++) {
+        double x = 10.0*rand()/RAND_MAX;
+        double y = 10.0*rand()/RAND_MAX;
+        con.put(i, x, y);
+    }
 }
 
 int main()
@@ -87,74 +70,35 @@ int main()
     // Pick a channel for data from dynamic voro ca's to be stored
     int channel = 4;
 
-    // Create a Voronoi container in a 10x10 domain
-    std::vector<int> domain_size = {10, 10};
-
-    // Insert rules/parameters here
-    // [
+    // Other parameters
+    int num_seeds = 500;
+    int iterations = 50; //not properly running lloyd
+    int lloyd_iterations = 30;
+    float density = 0.5;
+    int ruleset = 0;
     bool periodic = true;
     bool boundary_is_neighbor = false;
     int boundary_state = 0;
-    int ca_cycle = 1;
-    int lloyd_cycle = 2;
-
-    Rule rule({
-            // N=0 (n<=5)
-            {{1, 0, 1, 0, 1, 0},
-            {0, 0, 0, 0, 0, 0}
-            },
-            // N=1 (n=6)
-            {{0, 0, 0, 0, 0, 0, 0},
-            {1, 0, 1, 0, 1, 0, 1}
-            },
-            // N=2 (n>=7)
-            {{1, 0, 1, 0, 1, 0, 1, 0},
-            {0, 0, 0, 0, 0, 0, 0, 0}
-            },
-        });
-    // ]
-
-    // Other parameters
-    int num_seeds = 250;
-    int iterations = 50;
-    int lloyd_iterations = 0;
-
-    // Apply random seed
-    set_seed(true, 1794769999);
+    vector<int> domain_size = {10, 10};
+    int structure_rnd_seed = 1466869545;
+    int state_rnd_seed = 779136691;
 
     // Build Voronoi container and fill
-    voro::container_2d con = create_Voro_Container(domain_size, num_seeds, periodic);
-    vector<int> states(num_seeds, 0);
-
-    for(int i=0; i<num_seeds; i++) {
-        double x = 10.0*rand()/RAND_MAX;
-        double y = 10.0*rand()/RAND_MAX;
-        con.put(i, x, y);
-        states[i] = rand() % 2;
-    }
-
-    vector<int> initial_state = createRandomVec(0, 1, num_seeds);
+    Rule rule = selectRule(ruleset);
+    voro::container_2d con = create_Voro_Container(domain_size, num_seeds, periodic, lloyd_iterations);
+    set_seed(structure_rnd_seed);
+    initializeContainer(num_seeds, con);
+    set_seed(state_rnd_seed);
+    vector<int> initial_state = createInitialStates(num_seeds, density);
 
     // Dynamic Voro CA under Lloyd's Algo
     // CASystem ca(rule, con, num_seeds, boundary_is_neighbor, boundary_state);
     // print_Dynamic_Voro_CA_Evolution(initial_state, ca, iterations, ca_cycle, lloyd_cycle, random_seed, "output/dynamic_Voro_CA/channel"+std::to_string(channel));
 
     // Static Voro CA with Lloyd iterations
-    if (lloyd_iterations == 0) {
-        CASystem ca(rule, con, num_seeds, boundary_is_neighbor, boundary_state);
-        print_CA_Evolution(initial_state, ca, iterations, "output/static_Voro_CA/ca_evolution.txt");
-        print_Voro_Cells(con, "output/static_Voro_CA/voro_seeds.txt");
-
-        printStats(con, num_seeds, boundary_is_neighbor);
-    }
-    else {
-        voro::container_2d final_con = run_Lloyd(con, num_seeds, lloyd_iterations);
-        CASystem ca(rule, final_con, num_seeds, boundary_is_neighbor, boundary_state);
-        print_CA_Evolution(initial_state, ca, iterations, "output/static_Voro_CA/ca_evolution.txt");
-        print_Voro_Cells(final_con, "output/static_Voro_CA/voro_seeds.txt");
-
-        printStats(final_con, num_seeds, boundary_is_neighbor);
-    }
+    CASystem ca(rule, con, num_seeds, boundary_is_neighbor, boundary_state);
+    print_CA_Evolution(initial_state, ca, iterations, "output/static_Voro_CA/ca_evolution.txt");
+    print_Voro_Cells(con, "output/static_Voro_CA/voro_seeds.txt");
 
     // Static Voro CA with random seeds
     // CASystem ca(rule, con, num_seeds, boundary_is_neighbor, boundary_state);

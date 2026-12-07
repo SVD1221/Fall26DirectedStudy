@@ -14,7 +14,8 @@ using namespace std;
 
 vector<int> createRandomVec(int min, int max, int size);
 
-void writeTo(ofstream *file, vector<int> *vec);
+void writeTo(ofstream *file, const vector<int> *vec);
+void writeTo(ofstream *file, const vector<float> *vec);
 
 struct Rule
 {

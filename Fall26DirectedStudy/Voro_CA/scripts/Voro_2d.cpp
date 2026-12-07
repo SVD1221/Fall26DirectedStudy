@@ -57,6 +57,13 @@ container_2d run_Lloyd(container_2d &con, int num_seeds, int iterations)
     return con_next;
 }
 
+container_2d create_Voro_Container(vector<int> domain_size, int num_seeds, bool periodic)
+{
+    container_2d con = container_2d(0, domain_size[0], 0, domain_size[1], domain_size[0], domain_size[1], periodic, periodic, num_seeds);
+
+    return con;
+}
+
 void print_Lloyd_Evolution(container_2d &con, int num_seeds, int iterations)
 {
     std::string filename = "output/lloyd/cellset" + std::to_string(0) + ".gnu";
@@ -92,11 +99,6 @@ void print_Lloyd_Evolution(container_2d &con, int num_seeds, int iterations)
         }
         con_next.clear();
     }
-}
-
-container_2d create_Voro_Container(vector<int> domain_size, int num_seeds, bool periodic)
-{
-    return container_2d(0, domain_size[0], 0, domain_size[1], domain_size[0], domain_size[1], periodic, periodic, num_seeds);
 }
 
 void print_Voro_Cells(container_2d &con, string filename)
