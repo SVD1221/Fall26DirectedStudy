@@ -85,7 +85,7 @@ int main()
 
     // Build Voronoi container and fill
     Rule rule = selectRule(ruleset);
-    voro::container_2d con = create_Voro_Container(domain_size, num_seeds, periodic, lloyd_iterations);
+    voro::container_2d con = create_Voro_Container(domain_size, num_seeds, periodic);
     set_seed(structure_rnd_seed);
     initializeContainer(num_seeds, con);
     set_seed(state_rnd_seed);

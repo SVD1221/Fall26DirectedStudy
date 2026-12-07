@@ -15,6 +15,23 @@ void set_seed()
     SEED += 1;
 }
 
+vector<vector<vector<vector<float>>>> RULES = {
+        // standard life
+        {{{0, 0, 0, 1, 0, 0},
+          {0, 0, 0, 1, 1, 0}},
+         {{0, 0, 1, 0, 0, 0, 0},
+          {0, 0, 0, 1, 1, 1, 0}},
+         {{0, 0, 0, 1, 0, 0, 0, 0},
+          {0, 0, 1, 1, 1, 0, 0, 0}}},
+        // split life
+        {{{0, 0, 0, 1, 0, 0},
+          {0, 0, 0, 1, 1, 0}},
+         {{1, 1, 1, 1, 1, 1, 1},
+          {0, 0, 0, 0, 0, 0, 0}},
+         {{0, 0, 0, 1, 0, 0, 0, 0},
+          {0, 0, 1, 1, 1, 0, 0, 0}}}
+    };
+
 vector<int> createInitialStates(int num_seeds, float density, int rand_seed)
 {
     srand(rand_seed);
@@ -67,22 +84,6 @@ voro::container_2d initializeContainer(int num_seeds, voro::container_2d &con, i
 
 Rule selectRule(int ruleset)
 {
-    vector<vector<vector<vector<float>>>> RULES = {
-        // standard life
-        {{{0, 0, 0, 1, 0, 0},
-          {0, 0, 0, 1, 1, 0}},
-         {{0, 0, 1, 0, 0, 0, 0},
-          {0, 0, 0, 1, 1, 1, 0}},
-         {{0, 0, 0, 1, 0, 0, 0, 0},
-          {0, 0, 1, 1, 1, 0, 0, 0}}},
-        // split life
-        {{{0, 0, 0, 1, 0, 0},
-          {0, 0, 0, 1, 1, 0}},
-         {{1, 1, 1, 1, 1, 1, 1},
-          {0, 0, 0, 0, 0, 0, 0}},
-         {{0, 0, 0, 1, 0, 0, 0, 0},
-          {0, 0, 1, 1, 1, 0, 0, 0}}}
-    };
     Rule rule(RULES[ruleset]);
     return rule;
 }
@@ -209,7 +210,7 @@ int main()
 
     // BASE Behavior Parameters
     int BASE_num_seeds = 500;
-    int BASE_lloyd_iterations = 0;
+    int BASE_lloyd_iterations = 20;
     float BASE_density = 0.5;
     int BASE_ruleset = 0;
     int BASE_structure_rnd_seed = time(0);
@@ -232,16 +233,16 @@ int main()
     file << " " << ((!periodic) ? to_string(boundary_is_neighbor) : "-1");
     file << " " << ((!periodic) ? to_string(boundary_state) : "-1") << endl;
 
-    // i) Domain 
-    // ii) Density 
+    // i) Initial State 
+    // ii) Domain 
     // iii) Seed Count
     // iv) Lloyd Iterations
-    // v) Ruleset
-    // vi) Initial State
+    // v) Density
+    // vi) Ruleset
 
     // Experiments
-    int num_trials = 250;
-    vector<int> experiment = {5};
+    int num_trials = 10;
+    vector<int> experiment = {6};
     // file << "Experiment: ";
     for (int ex = 0; ex < experiment.size(); ex++) {
         file << experiment[ex];
@@ -282,6 +283,9 @@ int main()
             }
             else if (experiment[ex] == 5) {
                 density = (trial+100)/(num_trials+100.0);
+            }
+            else if (experiment[ex] == 6) {
+                ruleset = trial % RULES.size();
             }
         }
         vector<int> initial_state = createInitialStates(num_seeds, density, state_rnd_seed);
