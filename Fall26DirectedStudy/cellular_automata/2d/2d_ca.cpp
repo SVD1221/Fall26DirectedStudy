@@ -286,8 +286,9 @@ int main()
     int iterations = 199;
     vector<int> grid_shape = {75, 75}; //{height, width}
     vector<int> initial_state = createRandomVec(0, 1, grid_shape[0]*grid_shape[1], 2);
+    // iterations = 15;
 
-    //// Glider: interation = 4*grid_shape[1] - 1 to loop animation
+    // Glider: iterations = 4*grid_shape[1] - 1 to loop animation
     // vector<int> glider(grid_shape[0]*grid_shape[1]);
     // glider[(grid_shape[0]-1)*grid_shape[1] + 2] = 1;
     // glider[(grid_shape[0]-2)*grid_shape[1] + 2] = 1;
@@ -295,7 +296,7 @@ int main()
     // glider[(grid_shape[0]-3)*grid_shape[1] + 2] = 1;
     // glider[(grid_shape[0]-3)*grid_shape[1] + 1] = 1;
 
-    // Period 5 Oscillator
+    // Period 15 Oscillator
     // int x = (grid_shape[1]-1)/2;
     // int y = (grid_shape[0]-1)/2;
     // vector<int> oscillator(grid_shape[0]*grid_shape[1], 0);
@@ -313,7 +314,7 @@ int main()
     //     oscillator[c * grid_shape[1] + r] = 1;
     // }
 
-    CASystem ca = CASystem(grid_shape, Neumann);
+    CASystem ca = CASystem(grid_shape, GoL);
     // CASystem ca = CASystem(grid_shape, ForestFire);
 
     //// Writes to file (grid_shape \\newline data)

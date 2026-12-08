@@ -103,7 +103,7 @@ void print_Lloyd_Evolution(container_2d &con, int num_seeds, int iterations)
 
 void print_Voro_Cells(container_2d &con, string filename)
 {
-    con.print_custom("%i %x %y %.8P", filename.c_str());
+    con.print_custom("%i %x %y %.12P", filename.c_str());
 }
 
 void print_Voro_Centroids(container_2d &con, string filename)

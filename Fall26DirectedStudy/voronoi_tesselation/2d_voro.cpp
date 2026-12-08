@@ -13,7 +13,7 @@
 void animate_Lloyd(voro::container_2d &con, int num_seeds, int iterations)
 {
     std::string filename = "output/lloyd/cellset" + std::to_string(0) + ".gnu";
-    con.print_custom("%i %x %y %.8P", filename.c_str());
+    con.print_custom("%i %x %y %.12P", filename.c_str());
 
     // Initialize the current and next containers
     voro::container_2d con_curr(0,10, 0,10, 10,10, false, false, num_seeds);
@@ -51,7 +51,7 @@ void animate_Lloyd(voro::container_2d &con, int num_seeds, int iterations)
         }
 
         filename = "output/lloyd/cellset" + std::to_string(i+1) + ".gnu";
-        con_next.print_custom("%i %x %y %.8P", filename.c_str());
+        con_next.print_custom("%i %x %y %.12P", filename.c_str());
         
         // Empty the current container and place the next container's seeds inside
         con_curr.clear();
@@ -99,9 +99,10 @@ int main()
     // // Output for the centroid of each cell
     // con.print_custom("%i %C", "output/centroids.txt");
     // // Output for the cell IDs, seed locations, and vertices of each cell
-    con.print_custom("%i %x %y %.8P", "output/cellID_loc_vert.txt");
+    // con.print_custom("%i %x %y %.12P", "output/cellID_loc_vert.txt");
     // // Output for Lloyd's algo
     // animate_Lloyd(con, N, lloyd_iterations);
+    con.print_custom("%i %x %y %n", "output/BLAH.txt");
 
     return 0;
 }
